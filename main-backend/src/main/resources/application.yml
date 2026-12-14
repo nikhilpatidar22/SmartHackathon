@@ -1,0 +1,97 @@
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+
+spring:
+  application:
+    name: smart-hackathon-main-backend
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+  datasource:
+    # For Supabase use:
+    #   jdbc:postgresql://<host>:5432/postgres?sslmode=require
+    # Port 5432 (session mode) is required for Flyway migrations.
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/smart_hackathon}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      data-source-properties:
+        # Supabase's pooler (pgbouncer) should use server-side statement
+        # caching off; harmless for a direct connection.
+        prepareThreshold: 0
+        tcpKeepAlive: true
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Never let Hibernate mutate the schema. Flyway owns it and startup fails
+      # if an entity does not match the migrated tables.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        default_batch_fetch_size: 50
+    show-sql: ${JPA_SHOW_SQL:false}
+
+  flyway:
+    enabled: true
+    # Migrations are copied from ../../supabase/migrations into the classpath
+    # by main-backend/pom.xml, so there is exactly one source of SQL.
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    connect-retries: 3
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+  mvc:
+    problemdetails:
+      enabled: false
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+app:
+  jwt:
+    # Only the public key is needed here. Default path works when the app is
+    # started from main-backend/ (for example mvn spring-boot:run).
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:../auth-service/keys/jwt-public.pem}
+    issuer: ${JWT_ISSUER:smart-hackathon-auth}
+    audience: ${JWT_AUDIENCE:smart-hackathon-api}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
+  rate-limit:
+    # Per-IP fixed window for this instance. Use a gateway/Redis for clusters.
+    max-requests: ${RATE_LIMIT_MAX_REQUESTS:300}
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:900}
+  storage:
+    # Supabase Storage (Phase 4). Leave blank to disable file uploads;
+    # URL-based submissions still work. The service-role key is a powerful
+    # secret: server-side only, never commit it.
+    supabase-url: ${SUPABASE_URL:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+    bucket: ${SUPABASE_STORAGE_BUCKET:submissions}
+    public: ${SUPABASE_STORAGE_PUBLIC:true}
+
+logging:
+  level:
+    root: INFO
+    com.smarthackathon: INFO
+    org.springframework.security: INFO

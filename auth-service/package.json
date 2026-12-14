@@ -1,0 +1,28 @@
+{
+  "name": "smart-hackathon-auth-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom authentication service (Express + PostgreSQL + RS256 JWT) for the Smart Hackathon Management System",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "keys:generate": "node scripts/generate-keys.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  }
+}
